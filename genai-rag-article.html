@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gen AI Explained: From Documents to Intelligent Answers</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Fraunces:ital,wght@0,300;0,700;0,900;1,300&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --ink: #0f0f0f;
+    --paper: #f7f5f0;
+    --rule: #d4cfc5;
+    --accent: #1a3a6b;
+    --accent2: #c94f1a;
+    --mono-bg: #1c1c1c;
+    --mono-text: #e8e4da;
+    --step-bg: #eef2f8;
+    --tag-bg: #fff3ee;
+    --tag-border: #c94f1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 17px;
+    line-height: 1.75;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--accent);
+    color: #fff;
+    padding: 80px 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .hero-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #8aaee0;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(28px, 5vw, 54px);
+    font-weight: 900;
+    line-height: 1.1;
+    max-width: 800px;
+    margin-bottom: 24px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: #ffd580;
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: #c5d5ec;
+    max-width: 600px;
+    line-height: 1.6;
+  }
+  .hero-tags {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 32px;
+  }
+  .hero-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 2px;
+    color: #c5d5ec;
+  }
+
+  /* LAYOUT */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  /* PIPELINE STRIP */
+  .pipeline {
+    background: var(--mono-bg);
+    padding: 32px 28px;
+    overflow-x: auto;
+  }
+  .pipeline-inner {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-width: 680px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .pipe-step {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+  .pipe-box {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--mono-text);
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 4px;
+    padding: 8px 12px;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .pipe-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: #666;
+  }
+  .pipe-arrow {
+    font-size: 18px;
+    color: #444;
+    flex-shrink: 0;
+    padding: 0 4px;
+    margin-bottom: 14px;
+  }
+
+  /* SECTIONS */
+  .section {
+    padding: 64px 0 48px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 12px;
+  }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 24px;
+    color: var(--accent);
+  }
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 36px 0 12px;
+  }
+  p { margin-bottom: 18px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* CALLOUTS */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--step-bg);
+    padding: 18px 22px;
+    margin: 28px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout.orange {
+    border-color: var(--accent2);
+    background: var(--tag-bg);
+  }
+  .callout-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .callout.orange .callout-label { color: var(--accent2); }
+
+  /* CODE */
+  pre {
+    background: var(--mono-bg);
+    color: var(--mono-text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    padding: 24px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 24px 0;
+  }
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.88em;
+    background: #e8e4da;
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: var(--accent);
+  }
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  .comment { color: #6a8a6a; }
+  .keyword { color: #c792ea; }
+  .string { color: #c3e88d; }
+  .func { color: #82aaff; }
+  .num { color: #f78c6c; }
+
+  /* VECTOR VISUAL */
+  .vector-demo {
+    background: var(--mono-bg);
+    border-radius: 6px;
+    padding: 28px;
+    margin: 24px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--mono-text);
+  }
+  .vector-input {
+    color: #ffd580;
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .vector-arrow {
+    color: #666;
+    margin: 8px 0;
+  }
+  .vector-output {
+    color: #82aaff;
+    word-break: break-all;
+    line-height: 1.8;
+  }
+  .vector-label {
+    font-size: 10px;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 8px;
+  }
+
+  /* FLOW */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 28px 0;
+  }
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .flow-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 36px;
+    flex-shrink: 0;
+  }
+  .flow-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .flow-line {
+    width: 2px;
+    flex: 1;
+    min-height: 24px;
+    background: var(--rule);
+    margin: 4px 0;
+  }
+  .flow-content {
+    padding: 6px 0 24px;
+  }
+  .flow-title {
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .flow-desc {
+    font-size: 15px;
+    color: #555;
+  }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 14px;
+  }
+  th {
+    background: var(--accent);
+    color: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    text-align: left;
+  }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
+  tr:hover td { background: var(--step-bg); }
+
+  /* INTERVIEW Q */
+  .qa-list { margin: 16px 0; }
+  .qa-item {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .qa-q {
+    background: var(--step-bg);
+    padding: 14px 18px;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--accent);
+  }
+  .qa-a {
+    padding: 14px 18px;
+    font-size: 15px;
+    color: #333;
+    line-height: 1.65;
+  }
+
+  /* BEST PRACTICE GRID */
+  .bp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .bp-card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 18px;
+  }
+  .bp-card.accent2 { border-top-color: var(--accent2); }
+  .bp-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .bp-card.accent2 .bp-title { color: var(--accent2); }
+  .bp-text { font-size: 14px; color: #555; line-height: 1.55; }
+
+  /* SUMMARY TABLE */
+  .summary-table th { background: var(--accent2); }
+
+  /* ADVANCED */
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+    margin: 24px 0;
+  }
+  .adv-card {
+    background: var(--mono-bg);
+    border-radius: 6px;
+    padding: 20px;
+    color: var(--mono-text);
+  }
+  .adv-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffd580;
+    margin-bottom: 8px;
+  }
+  .adv-text { font-size: 13px; line-height: 1.6; color: #aaa; }
+
+  /* CLOSING */
+  .closing {
+    background: var(--accent);
+    color: #fff;
+    padding: 60px 40px;
+    text-align: center;
+  }
+  .closing-chain {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: clamp(11px, 2vw, 15px);
+    color: #8aaee0;
+    letter-spacing: 0.05em;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+  .chain-item { color: #ffd580; }
+  .chain-arrow { color: #3a5a8a; }
+  .closing h2 {
+    color: #fff;
+    font-size: clamp(22px, 4vw, 36px);
+    margin-bottom: 12px;
+  }
+  .closing p { color: #c5d5ec; max-width: 560px; margin: 0 auto; }
+
+  ul, ol { padding-left: 24px; margin-bottom: 18px; }
+  li { margin-bottom: 6px; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 50px 20px 40px; }
+    .container { padding: 0 18px; }
+    .bp-grid { grid-template-columns: 1fr; }
+    .adv-grid { grid-template-columns: 1fr; }
+    pre { font-size: 12px; padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">GenAI Architecture · RAG · Embeddings · Vector Databases</div>
+  <h1>Gen AI Explained: From Documents to <em>Intelligent Answers</em></h1>
+  <p class="hero-sub">A first-principles guide to Chunking, Embeddings, Vector Databases, Context Retrieval, and LLMs — with real code and diagrams.</p>
+  <div class="hero-tags">
+    <span class="hero-tag">Software Engineers</span>
+    <span class="hero-tag">Solution Architects</span>
+    <span class="hero-tag">AI/ML Beginners</span>
+    <span class="hero-tag">Interview Prep</span>
+    <span class="hero-tag">Technical Leaders</span>
+  </div>
+</div>
+
+<!-- PIPELINE STRIP -->
+<div class="pipeline">
+  <div class="pipeline-inner">
+    <div class="pipe-step"><div class="pipe-box">Document</div><div class="pipe-num">Start</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-box">Chunking</div><div class="pipe-num">Step 1</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-box">Embeddings</div><div class="pipe-num">Step 2</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-box">Vector DB</div><div class="pipe-num">Step 3</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-box">Retrieval</div><div class="pipe-num">Step 4</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-box">Context</div><div class="pipe-num">Step 5</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-box">LLM</div><div class="pipe-num">Step 6</div></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step"><div class="pipe-box">Answer</div><div class="pipe-num">End</div></div>
+  </div>
+</div>
+
+<!-- SECTION 1: INTRODUCTION -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Introduction</div>
+  <h2>Why "Just Use ChatGPT" Isn't Enough for Enterprise</h2>
+
+  <p><strong>Generative AI</strong> is software that can create content — text, code, images, audio — that didn't exist before. Large Language Models (LLMs) like GPT-4, Claude, and Gemini are trained on vast swaths of the internet and can answer questions, write code, summarise documents, and hold nuanced conversations.</p>
+
+  <p>They became popular because they feel like talking to an incredibly well-read colleague. Ask them about general knowledge and they shine. But crack open an enterprise use-case and a critical limitation appears immediately: <strong>they only know what they were trained on.</strong></p>
+
+  <div class="callout orange">
+    <div class="callout-label">The Core Problem</div>
+    LLMs are frozen in time. An LLM trained in 2023 has no idea what your company's Q3 2024 leave policy says, what your product's latest pricing is, or what was discussed in last week's board meeting. Asking it will produce a confident, plausible-sounding — and completely fabricated — answer. This is called a <strong>hallucination</strong>.
+  </div>
+
+  <p><strong>Retrieval-Augmented Generation (RAG)</strong> solves this by giving the LLM a "cheat sheet" at query time. Instead of relying on memorised training data, the system first retrieves the most relevant paragraphs from your own documents, then hands those paragraphs to the LLM as context before asking it to answer. The LLM becomes a reading comprehension engine rather than a knowledge recall engine.</p>
+
+  <p>The result: accurate, grounded, up-to-date answers from your own documents — with no fine-tuning required.</p>
+</div>
+</div>
+
+<!-- SECTION 2: ARCHITECTURE -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Architecture</div>
+  <h2>The RAG Pipeline at a Glance</h2>
+
+  <p>Before diving into each component, here's how all the pieces fit together. The pipeline has two phases: an <strong>indexing phase</strong> (done once, offline) and a <strong>query phase</strong> (done every time a user asks something).</p>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">1</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Document Ingestion</div><div class="flow-desc">Raw documents (PDFs, Word files, web pages, databases) are loaded into the pipeline.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">2</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Chunking</div><div class="flow-desc">Each document is split into smaller, semantically coherent pieces called <em>chunks</em>.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">3</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Embedding</div><div class="flow-desc">Each chunk is converted into a numerical vector — its semantic "fingerprint" in high-dimensional space.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">4</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Vector Database Storage</div><div class="flow-desc">Vectors are stored in a specialised database optimised for fast similarity search.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">5</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Query Embedding + Retrieval</div><div class="flow-desc">The user's question is embedded, then the most similar chunks are retrieved from the database.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">6</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Prompt Construction</div><div class="flow-desc">Retrieved chunks are injected into a structured prompt alongside the user's question.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">7</div></div>
+      <div class="flow-content"><div class="flow-title">LLM Generation</div><div class="flow-desc">The LLM reads the context and produces a grounded, accurate answer.</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SECTION 3: CHUNKING -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Step 1</div>
+  <h2>Chunking — Slicing Documents Into Digestible Pieces</h2>
+
+  <p>Imagine trying to find a specific recipe in a 1,000-page cookbook by reading the whole thing every time. Inefficient. A better approach: index it by chapter and topic, so you only read the relevant pages. Chunking is that indexing step for AI.</p>
+
+  <p>LLMs have a <strong>context window</strong> — a hard limit on how many tokens (roughly, words) they can read at once. GPT-4 Turbo handles 128,000 tokens; most production setups use far less per call for cost and speed reasons. A 200-page HR manual is 50,000+ tokens. You cannot paste the whole thing into every query.</p>
+
+  <p>Even if you could, flooding the LLM with irrelevant text degrades answer quality. Smaller, focused chunks yield better, cheaper, faster answers.</p>
+
+  <h3>Three Chunking Strategies</h3>
+
+  <div class="callout">
+    <div class="callout-label">Strategy 1 — Fixed-Size Chunking</div>
+    Split every N tokens regardless of content. Fast, simple, but can cut sentences mid-thought. Best for homogeneous documents like logs or transcripts. Typically paired with an <em>overlap</em> (e.g., last 50 tokens of chunk N become the first 50 of chunk N+1) to preserve context across boundaries.
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">Strategy 2 — Recursive Chunking</div>
+    Try to split on paragraph breaks first, then sentences, then words, respecting natural language boundaries. LangChain's <code>RecursiveCharacterTextSplitter</code> does this automatically. The best general-purpose choice.
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">Strategy 3 — Semantic Chunking</div>
+    Use an embedding model to detect when topic shifts, grouping sentences with similar meaning together. Produces the most coherent chunks but is slower and more expensive. Ideal for long-form, heterogeneous documents like books or research papers.
+  </div>
+
+  <h3>Example: Chunking an HR Document</h3>
+  <p>Original document:</p>
+<pre><code>Company Leave Policy
+
+Employees receive:
+- 20 annual leaves
+- 10 sick leaves
+- 5 casual leaves
+
+Work From Home:
+Employees may work remotely 2 days per week.</code></pre>
+
+  <p>After recursive chunking (chunk size 100, overlap 20):</p>
+<pre><code><span class="comment"># Chunk 1</span>
+"Company Leave Policy. Employees receive: 20 annual leaves,
+ 10 sick leaves, 5 casual leaves."
+
+<span class="comment"># Chunk 2</span>
+"Work From Home: Employees may work remotely 2 days per week."</code></pre>
+
+  <h3>Python: Chunking with LangChain</h3>
+<pre><code><span class="keyword">from</span> langchain.text_splitter <span class="keyword">import</span> RecursiveCharacterTextSplitter
+
+document = <span class="string">"""
+Company Leave Policy
+Employees receive 20 annual leaves, 10 sick leaves, and 5 casual leaves.
+Work From Home: Employees may work remotely 2 days per week.
+"""</span>
+
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=<span class="num">200</span>,      <span class="comment"># max characters per chunk</span>
+    chunk_overlap=<span class="num">30</span>,    <span class="comment"># characters shared between adjacent chunks</span>
+    separators=[<span class="string">"\n\n"</span>, <span class="string">"\n"</span>, <span class="string">". "</span>, <span class="string">" "</span>]
+)
+
+chunks = splitter.split_text(document)
+
+<span class="keyword">for</span> i, chunk <span class="keyword">in</span> <span class="func">enumerate</span>(chunks):
+    <span class="func">print</span>(<span class="string">f"Chunk {i+1}: {chunk}\n"</span>)</code></pre>
+
+  <div class="callout orange">
+    <div class="callout-label">Common Mistake</div>
+    Using chunks that are too large (>1,000 tokens) brings in noise that confuses the LLM. Too small (&lt;50 tokens) loses context. A starting point of 300–500 tokens with 10–15% overlap works well for most enterprise documents.
+  </div>
+</div>
+</div>
+
+<!-- SECTION 4: EMBEDDINGS -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Step 2</div>
+  <h2>Embeddings — Giving Text a Location in Meaning-Space</h2>
+
+  <p>Computers are great at comparing numbers. They're terrible at comparing meaning. The sentence "Employees can work from home" and "Remote work is allowed twice weekly" mean nearly the same thing but share almost no words. A keyword search would miss the connection entirely.</p>
+
+  <p><strong>Embeddings</strong> solve this by converting text into a list of numbers — a <em>vector</em> — where semantically similar texts produce numerically similar vectors. Think of it as giving every piece of text a GPS coordinate in a high-dimensional "meaning space." Related concepts cluster together; unrelated ones are far apart.</p>
+
+  <div class="vector-demo">
+    <div class="vector-input">"Work From Home Policy"</div>
+    <div class="vector-arrow">↓  embedding model (e.g. text-embedding-3-small)</div>
+    <div class="vector-output">[0.1247, -0.4521, 0.8834, 0.0312, -0.2198, 0.6671, ...]</div>
+    <div class="vector-label">1,536-dimensional vector (OpenAI ada-002)</div>
+  </div>
+
+  <div class="vector-demo">
+    <div class="vector-input">"Remote work is allowed twice weekly"</div>
+    <div class="vector-arrow">↓  same embedding model</div>
+    <div class="vector-output">[0.1189, -0.4387, 0.8901, 0.0298, -0.2211, 0.6542, ...]</div>
+    <div class="vector-label">Numerically close → semantically similar ✓</div>
+  </div>
+
+  <h3>Cosine Similarity — How Closeness Is Measured</h3>
+  <p>The angle between two vectors tells us how similar they are. A cosine similarity of <strong>1.0</strong> means identical direction (identical meaning); <strong>0.0</strong> means perpendicular (unrelated); <strong>-1.0</strong> means opposite meaning. In practice, relevant chunks score 0.75–0.95.</p>
+
+  <h3>Python: Generating Embeddings</h3>
+<pre><code><span class="comment"># Option A: OpenAI</span>
+<span class="keyword">from</span> openai <span class="keyword">import</span> OpenAI
+
+client = OpenAI()
+
+response = client.embeddings.create(
+    input=<span class="string">"Employees may work remotely 2 days per week."</span>,
+    model=<span class="string">"text-embedding-3-small"</span>
+)
+vector = response.data[<span class="num">0</span>].embedding
+<span class="func">print</span>(<span class="string">f"Vector dimensions: {len(vector)}"</span>)  <span class="comment"># 1536</span>
+
+<span class="comment"># Option B: Local / open-source (no API key needed)</span>
+<span class="keyword">from</span> sentence_transformers <span class="keyword">import</span> SentenceTransformer
+
+model = SentenceTransformer(<span class="string">"all-MiniLM-L6-v2"</span>)
+vector = model.encode(<span class="string">"Employees may work remotely 2 days per week."</span>)
+<span class="func">print</span>(vector.shape)  <span class="comment"># (384,)</span></code></pre>
+
+  <div class="callout">
+    <div class="callout-label">Interview Insight</div>
+    The same embedding model must be used for both indexing and querying. Mixing models (e.g. indexing with <code>text-embedding-ada-002</code> and querying with <code>all-MiniLM-L6-v2</code>) produces completely incompatible vectors — your search results will be garbage.
+  </div>
+</div>
+</div>
+
+<!-- SECTION 5: VECTOR DB -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Step 3</div>
+  <h2>Vector Databases — The Index That Makes Search Fast</h2>
+
+  <p>You have millions of vectors. A user asks a question. You need the 5 most similar vectors — in under 100ms. A traditional SQL database has no concept of "similar vector." You'd need to compute cosine similarity against every single row. For 10 million chunks, that's catastrophically slow.</p>
+
+  <p>Vector databases solve this with <strong>Approximate Nearest Neighbour (ANN) indexing</strong> — algorithms (like HNSW and IVF) that build an internal graph or cluster structure so that searching 10 million vectors takes milliseconds instead of minutes.</p>
+
+  <p>Think of it like a library's card catalogue. Without it you'd search every shelf. With it, you go directly to the right aisle.</p>
+
+  <h3>Popular Vector Databases Compared</h3>
+  <table>
+    <thead>
+      <tr><th>Database</th><th>Hosting</th><th>Best For</th><th>Filtering</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Pinecone</strong></td><td>Managed SaaS</td><td>Production at scale</td><td>Metadata filters</td><td>Zero infra ops; pay-as-you-go</td></tr>
+      <tr><td><strong>Weaviate</strong></td><td>Self-hosted / Cloud</td><td>Hybrid search</td><td>GraphQL filters</td><td>Built-in BM25 + vector hybrid</td></tr>
+      <tr><td><strong>Qdrant</strong></td><td>Self-hosted / Cloud</td><td>Rust-powered speed</td><td>Rich payload filters</td><td>Great for on-premise enterprise</td></tr>
+      <tr><td><strong>ChromaDB</strong></td><td>Embedded / Server</td><td>Local dev & prototyping</td><td>Metadata filters</td><td>Zero setup; perfect for POCs</td></tr>
+      <tr><td><strong>Azure AI Search</strong></td><td>Azure managed</td><td>Enterprise Azure stacks</td><td>OData filters + semantic</td><td>Integrated with Azure OpenAI</td></tr>
+      <tr><td><strong>pgvector</strong></td><td>PostgreSQL extension</td><td>Existing Postgres shops</td><td>Full SQL</td><td>Good up to ~1M vectors</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="callout-label">Choosing the Right DB</div>
+    Start with <strong>ChromaDB</strong> for prototyping (zero setup). Move to <strong>Qdrant</strong> or <strong>Weaviate</strong> for self-hosted production. Use <strong>Pinecone</strong> if you want fully managed with no infra overhead. Use <strong>Azure AI Search</strong> if you're already in the Azure ecosystem.
+  </div>
+</div>
+</div>
+
+<!-- SECTION 6: RETRIEVAL -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Step 4</div>
+  <h2>Retrieval — Finding the Right Context at Query Time</h2>
+
+  <p>The user types: <em>"What is the work from home policy?"</em></p>
+  <p>Here's exactly what happens in the next 200 milliseconds:</p>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">1</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Question → Embedding</div><div class="flow-desc">The query string is passed through the same embedding model used during indexing, producing a 1,536-dim query vector.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">2</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">ANN Search in Vector DB</div><div class="flow-desc">The query vector is compared against all stored vectors using HNSW or IVF. The top-K most similar vectors are returned (K is typically 3–10).</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">3</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Chunk Text Retrieved</div><div class="flow-desc">Each vector ID maps back to its original text chunk (plus any metadata like source filename, page number, date).</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">4</div></div>
+      <div class="flow-content"><div class="flow-title">Re-ranking (Optional)</div><div class="flow-desc">A cross-encoder model can re-score the top-K chunks for higher precision before they're passed to the LLM.</div></div>
+    </div>
+  </div>
+
+  <p>Result: The chunk "Employees may work remotely 2 days per week" is retrieved with a similarity score of 0.91 — even though the query didn't use the words "remote" or "remotely".</p>
+</div>
+</div>
+
+<!-- SECTION 7: CONTEXT CONSTRUCTION -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Step 5</div>
+  <h2>Context Construction — Building the Perfect Prompt</h2>
+
+  <p>Retrieval gives us relevant paragraphs. Now we need to hand them to the LLM in a structured way. This is called <strong>prompt augmentation</strong>.</p>
+
+  <p>A well-constructed RAG prompt has three parts:</p>
+  <ol>
+    <li><strong>System prompt</strong> — Instructions about the AI's role, tone, and constraints (e.g., "Only answer using the provided context. If the answer is not in the context, say 'I don't know'.")</li>
+    <li><strong>Retrieved context</strong> — The actual chunks retrieved from the vector database</li>
+    <li><strong>User question</strong> — The original query</li>
+  </ol>
+
+<pre><code><span class="comment">### System Prompt</span>
+You are a helpful HR assistant. Answer ONLY using the context below.
+If the answer is not in the context, say "I don't have that information."
+
+<span class="comment">### Context (retrieved chunks)</span>
+[Chunk 1] Employees may work remotely 2 days per week.
+[Chunk 2] Remote work requires manager approval via the HR portal.
+
+<span class="comment">### Question</span>
+What is the work from home policy?
+
+<span class="comment">### Answer</span></code></pre>
+
+  <div class="callout orange">
+    <div class="callout-label">Why "Only use the context" matters</div>
+    Without this constraint, the LLM will blend retrieved facts with training-data memories, producing plausible but potentially wrong answers. The instruction forces the model to ground itself in your documents.
+  </div>
+</div>
+</div>
+
+<!-- SECTION 8: LLM -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Step 6</div>
+  <h2>The Large Language Model — Reading Comprehension at Scale</h2>
+
+  <p>At this stage, the LLM receives the fully constructed prompt. It doesn't "look things up" — everything it needs is already in the prompt. Its job is sophisticated reading comprehension: extract the relevant facts, synthesise them into a coherent answer, and express it in natural language.</p>
+
+  <h3>What's Inside an LLM (High Level)</h3>
+  <p>Modern LLMs are built on the <strong>Transformer architecture</strong> (introduced in "Attention Is All You Need", 2017). The key innovation is the <strong>attention mechanism</strong> — the model learns which words in the input are most relevant to each other when generating each output word.</p>
+
+  <p>When the model reads "Employees may work remotely 2 days per week" in the context and the question asks "how many days", the attention mechanism causes the token "2" to receive very high weight — essentially highlighting it as the answer. The model then generates "two" in its output with high confidence.</p>
+
+  <div class="callout">
+    <div class="callout-label">Tokens vs Words</div>
+    LLMs don't read words — they read <em>tokens</em>, which are sub-word units. "remotely" becomes ["remote", "ly"]. "₹1500" might become ["₹", "15", "00"]. A rough rule: 1 token ≈ 0.75 English words. Knowing token counts matters for cost estimation and context window planning.
+  </div>
+
+  <h3>Why RAG Reduces Hallucinations</h3>
+  <p>Without RAG, the model must retrieve facts from its parametric memory (training weights). This is unreliable for specific, recent, or private information. With RAG, the answer is literally in the prompt — the model just has to read it correctly, which Transformers do very well. Hallucination risk drops dramatically.</p>
+</div>
+</div>
+
+<!-- SECTION 9: END-TO-END EXAMPLE -->
+<div class="section">
+<div class="container">
+  <div class="section-label">End-to-End Example</div>
+  <h2>Walking Through a Complete RAG Query</h2>
+
+  <p><strong>Document:</strong></p>
+<pre><code>HR Policy Document
+
+Employees can work remotely up to 2 days a week.
+
+Internet allowance: ₹1500 per month.
+
+Annual Leave: 20 days.</code></pre>
+
+  <p><strong>User question:</strong> <em>"What is the internet allowance?"</em></p>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">1</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Chunking</div><div class="flow-desc">Document → 3 chunks: [Remote work policy], [Internet allowance: ₹1500/month], [Annual Leave: 20 days]</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">2</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Embedding</div><div class="flow-desc">Each chunk converted to a 1,536-dim vector. The chunk about internet allowance maps to a specific region of meaning-space.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">3</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Storage</div><div class="flow-desc">All 3 vectors stored in ChromaDB with metadata (source: "hr-policy.pdf", page: 1).</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">4</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Retrieval</div><div class="flow-desc">"What is the internet allowance?" → embedding → ANN search → top match: "Internet allowance: ₹1500 per month." (similarity: 0.93)</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">5</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">Context Construction</div><div class="flow-desc">System prompt + retrieved chunk + user question assembled into a single prompt string.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">6</div><div class="flow-line"></div></div>
+      <div class="flow-content"><div class="flow-title">LLM Generation</div><div class="flow-desc">LLM reads the prompt, attends to the relevant part of the context, and generates the answer.</div></div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-connector"><div class="flow-dot">7</div></div>
+      <div class="flow-content"><div class="flow-title">Final Answer</div><div class="flow-desc">"The internet allowance is ₹1,500 per month, as per the company HR policy."</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SECTION 10: CODE -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Complete Implementation</div>
+  <h2>Production-Ready Python RAG Pipeline</h2>
+
+  <p>The following is a complete, executable RAG implementation using LangChain, OpenAI Embeddings, and ChromaDB.</p>
+
+<pre><code><span class="comment"># ── Installation ─────────────────────────────────────────────
+# pip install langchain langchain-openai langchain-chroma openai chromadb</span>
+
+<span class="keyword">import</span> os
+<span class="keyword">from</span> langchain_openai <span class="keyword">import</span> OpenAIEmbeddings, ChatOpenAI
+<span class="keyword">from</span> langchain_chroma <span class="keyword">import</span> Chroma
+<span class="keyword">from</span> langchain.text_splitter <span class="keyword">import</span> RecursiveCharacterTextSplitter
+<span class="keyword">from</span> langchain.schema <span class="keyword">import</span> Document
+<span class="keyword">from</span> langchain.prompts <span class="keyword">import</span> ChatPromptTemplate
+
+<span class="comment"># ── 1. Raw Documents ─────────────────────────────────────────</span>
+raw_docs = [
+    <span class="string">"""HR Policy Document
+    Employees can work remotely up to 2 days a week.
+    Internet allowance: ₹1500 per month.
+    Annual Leave: 20 days.
+    Sick Leave: 10 days.
+    Casual Leave: 5 days."""</span>
+]
+
+<span class="comment"># ── 2. Chunking ──────────────────────────────────────────────</span>
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=<span class="num">300</span>,
+    chunk_overlap=<span class="num">40</span>,
+    separators=[<span class="string">"\n\n"</span>, <span class="string">"\n"</span>, <span class="string">". "</span>, <span class="string">" "</span>]
+)
+
+documents = []
+<span class="keyword">for</span> i, text <span class="keyword">in</span> <span class="func">enumerate</span>(raw_docs):
+    chunks = splitter.split_text(text)
+    <span class="keyword">for</span> j, chunk <span class="keyword">in</span> <span class="func">enumerate</span>(chunks):
+        documents.append(Document(
+            page_content=chunk,
+            metadata={<span class="string">"source"</span>: <span class="string">f"doc_{i}"</span>, <span class="string">"chunk"</span>: j}
+        ))
+
+<span class="func">print</span>(<span class="string">f"✓ Created {len(documents)} chunks"</span>)
+
+<span class="comment"># ── 3. Embeddings + 4. Vector DB Storage ─────────────────────</span>
+os.environ[<span class="string">"OPENAI_API_KEY"</span>] = <span class="string">"your-api-key-here"</span>
+
+embeddings = OpenAIEmbeddings(model=<span class="string">"text-embedding-3-small"</span>)
+
+vectorstore = Chroma.from_documents(
+    documents=documents,
+    embedding=embeddings,
+    persist_directory=<span class="string">"./chroma_db"</span>,
+    collection_name=<span class="string">"hr_policy"</span>
+)
+
+<span class="func">print</span>(<span class="string">"✓ Vectors stored in ChromaDB"</span>)
+
+<span class="comment"># ── 5. Retriever ──────────────────────────────────────────────</span>
+retriever = vectorstore.as_retriever(
+    search_type=<span class="string">"similarity"</span>,
+    search_kwargs={<span class="string">"k"</span>: <span class="num">3</span>}  <span class="comment"># return top-3 chunks</span>
+)
+
+<span class="comment"># ── 6. Prompt Template ────────────────────────────────────────</span>
+prompt_template = ChatPromptTemplate.from_template(<span class="string">"""
+You are an expert HR assistant.
+Answer ONLY using the context below.
+If the answer is not in the context, say "I don't have that information."
+
+Context:
+{context}
+
+Question: {question}
+
+Answer:"""</span>)
+
+<span class="comment"># ── 7. LLM ───────────────────────────────────────────────────</span>
+llm = ChatOpenAI(model=<span class="string">"gpt-4o-mini"</span>, temperature=<span class="num">0</span>)
+
+<span class="comment"># ── 8. End-to-End RAG Function ───────────────────────────────</span>
+<span class="keyword">def</span> <span class="func">ask</span>(question: str) -> str:
+    <span class="comment"># Retrieve relevant chunks</span>
+    relevant_docs = retriever.invoke(question)
+    context = <span class="string">"\n\n"</span>.join(doc.page_content <span class="keyword">for</span> doc <span class="keyword">in</span> relevant_docs)
+
+    <span class="comment"># Build and run the prompt</span>
+    prompt = prompt_template.format(context=context, question=question)
+    response = llm.invoke(prompt)
+    <span class="keyword">return</span> response.content
+
+<span class="comment"># ── 9. Test ──────────────────────────────────────────────────</span>
+questions = [
+    <span class="string">"What is the internet allowance?"</span>,
+    <span class="string">"How many annual leaves do employees get?"</span>,
+    <span class="string">"How many days can employees work from home?"</span>,
+]
+
+<span class="keyword">for</span> q <span class="keyword">in</span> questions:
+    <span class="func">print</span>(<span class="string">f"\nQ: {q}"</span>)
+    <span class="func">print</span>(<span class="string">f"A: {ask(q)}"</span>)</code></pre>
+
+  <div class="callout">
+    <div class="callout-label">Expected Output</div>
+    Q: What is the internet allowance?<br>
+    A: The internet allowance is ₹1,500 per month.<br><br>
+    Q: How many annual leaves do employees get?<br>
+    A: Employees receive 20 days of annual leave.<br><br>
+    Q: How many days can employees work from home?<br>
+    A: Employees can work remotely up to 2 days per week.
+  </div>
+</div>
+</div>
+
+<!-- SECTION 11: INTERVIEW QUESTIONS -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Interview Preparation</div>
+  <h2>10 Common Interview Questions on RAG & GenAI</h2>
+
+  <div class="qa-list">
+    <div class="qa-item">
+      <div class="qa-q">1. What is chunking and why is it necessary?</div>
+      <div class="qa-a">Chunking splits large documents into smaller pieces because LLMs have a fixed context window (token limit) and injecting an entire document is impractical. Smaller chunks also improve retrieval precision — you return only the relevant paragraph, not the whole book.</div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q">2. What are embeddings?</div>
+      <div class="qa-a">Embeddings are numerical vector representations of text, produced by a neural model. Semantically similar text produces numerically similar vectors. They allow us to measure meaning similarity mathematically, which enables semantic search.</div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q">3. Why use a vector database instead of a regular SQL database?</div>
+      <div class="qa-a">SQL databases optimise for exact lookups and range queries. Finding the most similar vector out of millions requires computing cosine similarity against every row — O(n) complexity that's too slow at scale. Vector databases use ANN indexes (HNSW, IVF) to reduce search to O(log n) or better.</div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q">4. What is cosine similarity?</div>
+      <div class="qa-a">Cosine similarity measures the angle between two vectors, returning a value between -1 and 1. A score of 1 means identical direction (same meaning); 0 means orthogonal (unrelated). It's preferred over Euclidean distance for embeddings because it's invariant to vector magnitude.</div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q">5. What is RAG and what problem does it solve?</div>
+      <div class="qa-a">Retrieval-Augmented Generation (RAG) combines a retrieval system with an LLM. It solves the problem of LLMs hallucinating or not knowing private/recent information by dynamically injecting relevant context from a document store into the prompt at query time.</div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q">6. What is the difference between fine-tuning and RAG?</div>
+      <div class="qa-a">Fine-tuning permanently updates a model's weights with domain-specific data — expensive, slow, and requires retraining when data changes. RAG injects knowledge at inference time — cheaper, faster to update (just re-index the documents), and transparent (you can see exactly which chunks were retrieved). Use fine-tuning for style/behaviour changes; use RAG for knowledge injection.</div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q">7. What causes hallucinations in LLMs?</div>
+      <div class="qa-a">Hallucinations occur when the model generates text that sounds plausible but is factually wrong. Causes include: the fact not being in the training data, conflicting training examples, or the model "filling in" specifics it doesn't know. RAG reduces hallucinations by grounding answers in retrieved source text.</div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q">8. How does retrieval improve accuracy?</div>
+      <div class="qa-a">Retrieval converts the LLM's task from memory recall (unreliable for specific facts) to reading comprehension (reliable, what Transformers are trained for). When the answer is literally in the prompt, the model just has to extract it — much easier and more accurate than generating it from parametric memory.</div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q">9. What is Top-K search?</div>
+      <div class="qa-a">Top-K retrieval returns the K most similar chunks from the vector database. K=3 to K=10 is typical. Too low: you might miss a relevant chunk. Too high: you flood the prompt with noise, increasing cost and potentially confusing the LLM.</div>
+    </div>
+    <div class="qa-item">
+      <div class="qa-q">10. How does Azure AI Search fit into a RAG architecture?</div>
+      <div class="qa-a">Azure AI Search provides managed vector indexing, BM25 keyword search, and semantic reranking in a single service. It integrates natively with Azure OpenAI, supports metadata filtering and role-based access control, and handles both vector and hybrid search — making it the go-to choice for enterprise RAG on Azure.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SECTION 12: BEST PRACTICES -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Production Best Practices</div>
+  <h2>Building RAG That Works in the Real World</h2>
+
+  <div class="bp-grid">
+    <div class="bp-card">
+      <div class="bp-title">Chunk Size</div>
+      <div class="bp-text">Start at 300–500 tokens. Measure retrieval precision with your actual documents. Smaller = more precise but less context; larger = more context but noisier retrieval.</div>
+    </div>
+    <div class="bp-card">
+      <div class="bp-title">Overlap Strategy</div>
+      <div class="bp-text">Use 10–15% overlap between chunks (e.g., 30–50 tokens for a 300-token chunk). This prevents key facts from being lost at chunk boundaries.</div>
+    </div>
+    <div class="bp-card accent2">
+      <div class="bp-title">Metadata Filtering</div>
+      <div class="bp-text">Store source filename, department, date, and document type as metadata. Filter at retrieval time so HR queries only search HR documents, not legal or finance.</div>
+    </div>
+    <div class="bp-card accent2">
+      <div class="bp-title">Hybrid Search</div>
+      <div class="bp-text">Combine dense vector search (semantic) with sparse BM25 keyword search. Hybrid consistently outperforms either alone — especially for queries containing specific terms, product codes, or proper nouns.</div>
+    </div>
+    <div class="bp-card">
+      <div class="bp-title">Caching</div>
+      <div class="bp-text">Cache embedding results for repeated inputs. Cache LLM responses for identical (query, context) pairs. Reduces cost and latency by 40–70% in many enterprise deployments.</div>
+    </div>
+    <div class="bp-card">
+      <div class="bp-title">Security</div>
+      <div class="bp-text">Enforce document-level ACLs: user A should not retrieve chunks from a document they don't have permission to read. Filter by user role or department at the vector DB query level.</div>
+    </div>
+    <div class="bp-card accent2">
+      <div class="bp-title">Monitoring</div>
+      <div class="bp-text">Track retrieval scores, chunk hit rates, and LLM latency. Log (query, retrieved chunks, answer) triplets for offline evaluation. Low retrieval scores usually mean an embedding model mismatch or poor chunk quality.</div>
+    </div>
+    <div class="bp-card accent2">
+      <div class="bp-title">Cost Optimisation</div>
+      <div class="bp-text">Use a smaller embedding model (e.g. text-embedding-3-small vs large — 5× cheaper, 90% of the quality). Use gpt-4o-mini for generation when GPT-4 is overkill. Batch embedding calls during indexing.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SECTION 13: ADVANCED TOPICS -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Advanced Topics</div>
+  <h2>What Comes After Basic RAG</h2>
+
+  <div class="adv-grid">
+    <div class="adv-card">
+      <div class="adv-title">Hybrid Search</div>
+      <div class="adv-text">Combines dense vector similarity with sparse keyword (BM25) scoring. A reciprocal rank fusion step merges both result lists. The production standard for enterprise search accuracy.</div>
+    </div>
+    <div class="adv-card">
+      <div class="adv-title">Graph RAG</div>
+      <div class="adv-text">Represents documents as a knowledge graph (entities + relationships). Enables multi-hop reasoning: "Who reports to the person who approved policy X?" Introduced by Microsoft Research in 2024.</div>
+    </div>
+    <div class="adv-card">
+      <div class="adv-title">Agentic RAG</div>
+      <div class="adv-text">The LLM decides when to retrieve, from which source, and whether to re-query after seeing results. Handles complex, multi-step research tasks autonomously rather than following a fixed pipeline.</div>
+    </div>
+    <div class="adv-card">
+      <div class="adv-title">Multi-Agent Systems</div>
+      <div class="adv-text">Multiple specialised AI agents collaborate: one retrieves HR docs, another retrieves finance data, an orchestrator synthesises the combined answer. Frameworks: LangGraph, AutoGen, CrewAI.</div>
+    </div>
+    <div class="adv-card">
+      <div class="adv-title">Memory Systems</div>
+      <div class="adv-text">Short-term (within conversation), long-term (across sessions), and semantic memory (summarised past interactions). Enables personalised AI assistants that remember user preferences and history.</div>
+    </div>
+    <div class="adv-card">
+      <div class="adv-title">MCP (Model Context Protocol)</div>
+      <div class="adv-text">Anthropic's open protocol for standardising how AI models connect to external data sources and tools. Think of it as a universal plug between LLMs and enterprise systems (databases, APIs, file stores).</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SECTION 14: SUMMARY -->
+<div class="section">
+<div class="container">
+  <div class="section-label">Summary</div>
+  <h2>The Complete RAG Pipeline — One Table</h2>
+
+  <table class="summary-table">
+    <thead>
+      <tr><th>Step</th><th>What It Does</th><th>Input</th><th>Output</th><th>Key Tool</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Chunking</strong></td>
+        <td>Splits large documents into digestible pieces</td>
+        <td>Raw document</td>
+        <td>List of text chunks</td>
+        <td>LangChain TextSplitter</td>
+      </tr>
+      <tr>
+        <td><strong>Embedding</strong></td>
+        <td>Converts text to semantic vectors</td>
+        <td>Text chunk</td>
+        <td>Float vector [n-dims]</td>
+        <td>OpenAI / SentenceTransformers</td>
+      </tr>
+      <tr>
+        <td><strong>Vector DB</strong></td>
+        <td>Stores and indexes vectors for fast ANN search</td>
+        <td>Vectors + metadata</td>
+        <td>Indexed collection</td>
+        <td>ChromaDB / Pinecone / Qdrant</td>
+      </tr>
+      <tr>
+        <td><strong>Retrieval</strong></td>
+        <td>Finds the most relevant chunks for a query</td>
+        <td>Query vector</td>
+        <td>Top-K chunks + scores</td>
+        <td>Vector DB ANN search</td>
+      </tr>
+      <tr>
+        <td><strong>Context</strong></td>
+        <td>Assembles chunks + question into a structured prompt</td>
+        <td>Chunks + question</td>
+        <td>Augmented prompt string</td>
+        <td>LangChain PromptTemplate</td>
+      </tr>
+      <tr>
+        <td><strong>LLM</strong></td>
+        <td>Reads context and generates a grounded answer</td>
+        <td>Augmented prompt</td>
+        <td>Natural language answer</td>
+        <td>GPT-4o / Claude / Gemini</td>
+      </tr>
+      <tr>
+        <td><strong>Answer</strong></td>
+        <td>Accurate, cited, grounded response to the user</td>
+        <td>LLM output</td>
+        <td>Final answer + sources</td>
+        <td>Your application UI</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</div>
+
+<!-- CLOSING -->
+<div class="closing">
+  <div class="closing-chain">
+    <span class="chain-item">Documents</span>
+    <span class="chain-arrow">→</span>
+    <span class="chain-item">Chunks</span>
+    <span class="chain-arrow">→</span>
+    <span class="chain-item">Embeddings</span>
+    <span class="chain-arrow">→</span>
+    <span class="chain-item">Vector Database</span>
+    <span class="chain-arrow">→</span>
+    <span class="chain-item">Retrieval</span>
+    <span class="chain-arrow">→</span>
+    <span class="chain-item">Context</span>
+    <span class="chain-arrow">→</span>
+    <span class="chain-item">LLM</span>
+    <span class="chain-arrow">→</span>
+    <span class="chain-item">Intelligent Answer</span>
+  </div>
+  <h2>From Raw Text to Intelligent Answers</h2>
+  <p>RAG isn't magic — it's a well-engineered pipeline. Each step has a clear job, a clear input, and a clear output. Master each component individually, understand how they connect, and you have everything you need to build enterprise-grade AI applications that are accurate, grounded, and cost-effective.</p>
+</div>
+
+</body>
+</html>
